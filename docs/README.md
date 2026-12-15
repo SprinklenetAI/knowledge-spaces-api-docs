@@ -2,6 +2,8 @@
 
 Knowledge Spaces is the platform layer for governed AI applications. It manages multi-tenant access, knowledge ingestion and retrieval, conversation memory, evaluation, escalation safety, governance, and operational observability. Developers configure bots and knowledge in the console and deliver conversations through the API.
 
+Last reviewed December 14, 2026.
+
 ## Contents
 
 - [Overview](overview.md): authentication, sessions, request and response formats, streaming, errors, and rate limits

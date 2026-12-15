@@ -2,6 +2,8 @@
 
 Developer documentation for **Knowledge Spaces** by Sprinklenet.
 
+Last reviewed December 14, 2026. See the [changelog](CHANGELOG.md) for what changed.
+
 [Knowledge Spaces](https://sprinklenet.com/knowledge-spaces/) is Sprinklenet's governed knowledge and AI application layer. Developers use the API to call their organization's bots, carry conversations across calls, stream answers, and manage conversation sessions.
 
 ## Start Here

@@ -33,6 +33,9 @@ if (!res.ok) {
 const data = await res.json();
 console.log(`session_id: ${sessionId}`);
 console.log(data.text.content);
-for (const source of data.text.resources ?? []) {
+// resources is an array on answers. When the bot could not answer, content
+// explains why and resources may not be an array, so check before iterating.
+const sources = Array.isArray(data.text.resources) ? data.text.resources : [];
+for (const source of sources) {
   console.log("source:", source.document?.title ?? source.url?.url);
 }

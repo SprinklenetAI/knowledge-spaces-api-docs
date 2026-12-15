@@ -8,7 +8,7 @@ Use your real organization name. Registration creates your organization workspac
 
 ## 2. Connect a Model and Create a Bot
 
-1. In the console, add a model provider key (OpenAI, Anthropic, Gemini, or another supported provider), or choose a managed-model plan.
+1. In the console, add a model provider key (OpenAI, Anthropic, Gemini, DeepSeek, or another supported provider), or choose a managed-model plan.
 2. Create a knowledge space, add documents, and create a bot that uses it.
 3. Copy the bot's ID.
 
@@ -121,10 +121,13 @@ Add `"stream": true` to receive Server-Sent Events. See [`examples/javascript-st
 
 | Response | Likely Cause |
 |----------|--------------|
+| `400 Invalid request parameters` or `400 Validation failed` | The bot ID is not a valid ID, or the body is missing `session_id` or `text`. The `errors` array names the field. |
+| `401 API key required` | No key was sent. Add the `X-API-Key` header or `Authorization: Bearer`. |
 | `401 Invalid API key format` | The key is truncated or has extra characters. Send the full `ks_live_...` value. |
 | `401 Invalid API key` | The key was regenerated or revoked. Regenerate it in Account Settings. |
+| `402` | The organization reached a usage or spend limit, or its subscription is inactive. `text.content` explains which. |
 | `404 Bot not found` | The bot ID is wrong, or the bot belongs to a different organization than the key. |
-| `200` with a setup message in `text.content` | No usable model key is configured. Add one in the console. |
+| `200` with an explanation in `text.content` instead of an answer | The bot's model cannot be used: no provider key is set for it, the key or plan does not include it, or the provider retired it. Choose a current model or add a key in the console. |
 | `429` | Rate limit exceeded. Wait for `Retry-After` seconds. |
 
 ## 8. Inspect the Published Rate-Limit Policy

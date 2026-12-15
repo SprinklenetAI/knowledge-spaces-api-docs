@@ -1,12 +1,13 @@
 openapi: 3.0.3
 info:
   title: Sprinklenet Knowledge Spaces Developer API
-  version: 1.1.0
+  version: 1.2.0
   description: >-
     Public API contract for developers building programmatic integrations on
     Knowledge Spaces. Every request authenticates with the Organization API
     Key, sent as `X-API-Key` or as `Authorization: Bearer`. A key reaches only
-    the bots and sessions that its own organization owns.
+    the bots and sessions that its own organization owns. A session belongs to
+    one bot in one organization. Last reviewed December 14, 2026.
   contact:
     name: Sprinklenet
     url: https://sprinklenet.com/contact/
@@ -55,6 +56,10 @@ components:
         maxLength: 100
         example: 9f1c2d7e-3b4a-4c5d-8e6f-0a1b2c3d4e5f
   headers:
+    RateLimitPolicy:
+      description: Quota and window that apply to the request, as `<limit>;w=<seconds>`.
+      schema:
+        type: string
     RateLimitLimit:
       description: Request quota for the current window.
       schema:
@@ -73,20 +78,47 @@ components:
         type: integer
   responses:
     BadRequest:
-      description: Malformed request, invalid identifier, or a missing required field.
+      description: >-
+        Malformed request, invalid identifier, or a missing required field.
+        Validation runs before the API key is checked.
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/Error"
+          examples:
+            path:
+              value:
+                success: false
+                message: Invalid request parameters
+                errors:
+                  - field: bot_id
+                    message: Invalid ID format
+            body:
+              value:
+                success: false
+                message: Validation failed
+                errors:
+                  - field: text
+                    message: Message text is required
     Unauthorized:
       description: Missing, malformed, or invalid API key.
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/Error"
-          example:
-            success: false
-            message: Invalid API key
+          examples:
+            missing:
+              value:
+                success: false
+                message: "API key required. Provide via X-API-Key header or Authorization: Bearer <key>"
+            malformed:
+              value:
+                success: false
+                message: Invalid API key format
+            invalid:
+              value:
+                success: false
+                message: Invalid API key
     NotFound:
       description: >-
         The bot or session does not exist for the organization that owns the
@@ -178,15 +210,25 @@ components:
                   type: string
     Answer:
       type: object
+      description: >-
+        The bot's reply. When the bot cannot answer because of its model setup
+        (no usable provider key, a model the key or plan cannot use, or a
+        provider error), the response is still 200 and `content` carries a
+        short explanation. That response carries no source list, so check that
+        `resources` is an array before iterating.
       properties:
         content:
           type: string
           description: The assistant reply.
           example: Refunds are available within 30 days of purchase.
         resources:
-          type: array
-          items:
-            $ref: "#/components/schemas/Resource"
+          description: Sources the answer drew on. An array on answers; see the schema description for the exception.
+          oneOf:
+            - type: array
+              items:
+                $ref: "#/components/schemas/Resource"
+            - type: object
+              additionalProperties: true
         isComplete:
           type: boolean
           example: true
@@ -207,9 +249,16 @@ components:
         content:
           type: string
         resources:
-          type: array
-          items:
-            $ref: "#/components/schemas/Resource"
+          description: >-
+            Sources the answer drew on. An array on answers. When the bot cannot
+            answer because of its model setup, the response carries the explanation
+            in `content` and no source list.
+          oneOf:
+            - type: array
+              items:
+                $ref: "#/components/schemas/Resource"
+            - type: object
+              additionalProperties: true
         isComplete:
           type: boolean
     Message:
@@ -238,6 +287,17 @@ components:
           example: false
         message:
           type: string
+          description: Human-readable text that may change. Branch on the HTTP status instead.
+        errors:
+          type: array
+          description: Present on request validation failures. Names each invalid field.
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
     Session:
       type: object
       properties:
@@ -293,6 +353,8 @@ paths:
         "200":
           description: Bot answer, or an SSE stream when `stream` is true.
           headers:
+            RateLimit-Policy:
+              $ref: "#/components/headers/RateLimitPolicy"
             RateLimit-Limit:
               $ref: "#/components/headers/RateLimitLimit"
             RateLimit-Remaining:
@@ -323,7 +385,11 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "402":
-          description: The organization has reached its usage limit for the current billing period.
+          description: >-
+            The organization cannot receive answers right now, for example
+            because it reached a usage or spend limit for the billing period or
+            its subscription is inactive. `text.content` explains the reason;
+            `message` is generic.
           content:
             application/json:
               schema:
@@ -347,7 +413,9 @@ paths:
       summary: Get recent chat history for a session
       description: >-
         Returns the 10 most recent messages for the session on this bot, oldest
-        first.
+        first. Only messages exchanged with this bot are returned. A
+        `session_id` with no messages returns 200 with an empty array. The
+        endpoint does not paginate.
       parameters:
         - $ref: "#/components/parameters/BotId"
         - name: session_id
@@ -358,7 +426,7 @@ paths:
             example: 9f1c2d7e-3b4a-4c5d-8e6f-0a1b2c3d4e5f
       responses:
         "200":
-          description: Recent messages
+          description: Recent messages, oldest first. Empty when the session has no messages with this bot.
           content:
             application/json:
               schema:
@@ -400,6 +468,8 @@ paths:
                     example: true
                   data:
                     $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
@@ -432,6 +502,8 @@ paths:
                     properties:
                       messages_deleted:
                         type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
@@ -523,7 +595,11 @@ paths:
       tags: [Rate Limits]
       operationId: getRateLimitInfo
       summary: Get the published rate-limit policy
-      description: Returns the published rate-limit policy. No authentication required.
+      description: >-
+        Returns the published default rate-limit policy. No authentication
+        required. The `RateLimit-*` headers on each API response are
+        authoritative for the limit applied to that request and can differ from
+        these defaults.
       security: []
       responses:
         "200":
@@ -550,7 +626,14 @@ paths:
                             type: integer
                       windows:
                         type: object
-                        additionalProperties: true
+                        description: Window definitions keyed by `minute`, `hour`, and `day`.
+                        additionalProperties:
+                          type: object
+                          properties:
+                            duration_seconds:
+                              type: integer
+                            description:
+                              type: string
                       headers:
                         type: object
                         additionalProperties: true

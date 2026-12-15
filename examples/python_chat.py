@@ -24,5 +24,8 @@ response.raise_for_status()
 answer = response.json()["text"]
 print(f"session_id: {session_id}")
 print(answer["content"])
-for source in answer.get("resources") or []:
+# resources is a list on answers. When the bot could not answer, content
+# explains why and resources may not be a list, so check before iterating.
+sources = answer.get("resources")
+for source in sources if isinstance(sources, list) else []:
     print("source:", (source.get("document") or {}).get("title") or (source.get("url") or {}).get("url"))
