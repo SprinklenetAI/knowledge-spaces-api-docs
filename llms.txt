@@ -1,0 +1,40 @@
+# Knowledge Spaces Public API (by Sprinklenet)
+
+> Public developer reference for integrating applications and AI coding agents with Knowledge Spaces, Sprinklenet's proprietary commercial enterprise AI control plane (https://sprinklenet.com/knowledge-spaces/). This documentation and all companion SprinklenetAI SDK, MCP, UI, connector, and open-core repositories are licensed under Apache-2.0. Knowledge Spaces itself is commercial software and is not open source.
+
+## Base URL and Authentication
+
+- Base URL: `https://spaces.sprinklenet.com/api`
+- OpenAPI v1.2.0 Contract: https://raw.githubusercontent.com/SprinklenetAI/knowledge-spaces-api-docs/main/openapi/knowledge-spaces-public.yaml
+- Auth header (server-side only): `X-API-Key: ks_live_...` or `Authorization: Bearer ks_live_...`
+- Workspace registration: https://spaces.sprinklenet.com/register
+
+## Public Endpoints (7 Total)
+
+- `POST /bots/{bot_id}/chat`: Send a user turn with a UUID `session_id`; set `"stream": true` for cumulative Server-Sent Events (SSE) streaming with inline source citations.
+- `GET /bots/{bot_id}/chat?session_id={uuid}`: Retrieve the 10 most recent messages in a conversation session.
+- `GET /sessions/{session_id}`: Retrieve session metadata and state.
+- `PUT /sessions/{session_id}/context`: Attach structured context metadata and an end-user identifier to a session.
+- `POST /sessions/{session_id}/end`: Close a conversation session while retaining its audit transcript.
+- `DELETE /sessions/{session_id}`: Delete a session and its stored messages.
+- `GET /rate-limit/info`: Retrieve published plan rate-limit policy (no authentication required).
+
+## Official Companion Open-Source Repositories (Apache-2.0)
+
+- TypeScript & Python SDKs: https://github.com/SprinklenetAI/knowledge-spaces-sdk
+- MCP Server (Claude Desktop, Cursor, coding agents): https://github.com/SprinklenetAI/knowledge-spaces-mcp
+- Streaming Chat UI + Node Proxy: https://github.com/SprinklenetAI/knowledge-spaces-chat-ui
+- Connector Contracts & Public-Data Adapters: https://github.com/SprinklenetAI/knowledge-spaces-connectors
+- Merlin Open Core (AI Governance Starter): https://github.com/SprinklenetAI/merlin-open-core
+- Enterprise AI Governance Toolkits (15 Workbooks + Model Retirements JSON): https://github.com/SprinklenetAI/enterprise-ai-governance-toolkits
+- Vanguard Open Core (Computer Vision Release Gates): https://github.com/SprinklenetAI/vanguard-open-core
+
+## Key Documentation Files
+
+- Overview: https://github.com/SprinklenetAI/knowledge-spaces-api-docs/blob/main/docs/overview.md
+- Quickstart: https://github.com/SprinklenetAI/knowledge-spaces-api-docs/blob/main/docs/quickstart.md
+- Deployment & Data Controls (BYOK, Managed, VPC/Cloud, Enterprise): https://github.com/SprinklenetAI/knowledge-spaces-api-docs/blob/main/docs/deployment-and-data-controls.md
+- Developer Platform & Pricing: https://sprinklenet.com/developers/
+- Multi-LLM Orchestration & Enterprise Connectors: https://sprinklenet.com/integrations-and-models/
+- Security White Paper (NIST SP 800-53 mapping): https://sprinklenet.com/knowledge-spaces-security/
+- Canonical Sprinklenet LLM Index: https://sprinklenet.com/llms.txt

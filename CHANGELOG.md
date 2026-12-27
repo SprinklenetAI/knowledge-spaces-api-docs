@@ -1,5 +1,13 @@
 # Changelog
 
+## Documentation Update (December 27, 2026)
+
+No API endpoints or request schemas changed.
+
+- Added machine-readable [`llms.txt`](llms.txt) for coding agents and LLM crawlers.
+- Documented the commercial platform boundary between proprietary Knowledge Spaces and the Apache-2.0 open-source integration ecosystem.
+- Aligned all eight companion `SprinklenetAI` repositories (including `vanguard-open-core` and `enterprise-ai-governance-toolkits`) on `Apache-2.0` and linked canonical `sprinklenet.com/llms.txt` references.
+
 ## 1.2.0 (December 14, 2026)
 
 Reviewed every documented endpoint. No endpoints were added or removed, and the request format is unchanged.
