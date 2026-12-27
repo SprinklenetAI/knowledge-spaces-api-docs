@@ -84,7 +84,7 @@ Base URL: `https://spaces.sprinklenet.com/api`
 ## What You Can Build
 
 - Cited answers over private document sets with retrieval-time document ACLs
-- Multi-LLM applications routing across Anthropic Claude, Google Gemini, OpenAI, AWS Bedrock, xAI Grok, and open-weight models through one governed integration
+- Multi-LLM applications routing across Google Gemini, OpenAI, AWS Bedrock, xAI Grok, Anthropic Claude, and open-weight models through one governed integration
 - Governed assistants and agentic workflows with role-based access, runtime guardrails, and SHA-256 hash-chained audit logging configured in the console
 
 ## License
